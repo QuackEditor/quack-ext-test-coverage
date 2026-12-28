@@ -1,10 +1,8 @@
 name: Notify the extension registry
 on:
-  # Releases created with GITHUB_TOKEN don't deliver a release event.
   workflow_run:
     workflows: [Release]
     types: [completed]
-    branches: [main]
   release:
     types: [published]
   workflow_dispatch:
@@ -14,33 +12,11 @@ on:
         required: true
         type: string
 
-permissions:
-  actions: read
-
 jobs:
-  notify:
-    if: >-
-      github.repository_owner == 'QuackEditor' &&
-      ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
-        (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')) ||
-       (github.event_name == 'release' && !github.event.release.prerelease) ||
-       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      # Only read job metadata. Never check out a triggering run or execute its artifacts.
-      - name: Check that the release job published
-        if: github.event_name != 'release'
-        id: published
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN: ${{ github.event.workflow_run.id || inputs.run }}
-        run: |
-          [[ $RUN =~ ^[0-9]+$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs" \
-            --jq '"ok=\(any(.jobs[]; .name == "extension / publish" and .conclusion == "success"))"' >> "$GITHUB_OUTPUT"
-      - name: Refresh Quack Extensions
-        if: github.event_name == 'release' || steps.published.outputs.ok == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.REGISTRY_DISPATCH_TOKEN }}
-        run: gh workflow run registry.yml --repo QuackEditor/extensions --ref main
+  registry:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_branch == github.event.repository.default_branch
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    uses: QuackEditor/extensions/.github/workflows/notify.yml@008ee288861e692a99719bf8ed1c5c8623cd9dfd
