@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "types": "tsc -p .",
+    "types:examples": "tsc -p examples/build && tsc -p examples/headings && tsc -p examples/npm-package && tsc -p examples/sort-lines && tsc -p examples/typescript-check"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
