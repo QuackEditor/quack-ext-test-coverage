@@ -34,13 +34,13 @@
     "categories": { "type": "array", "maxItems": 10, "items": { "type": "string", "minLength": 1, "maxLength": 40 } },
     "icon": { "type": "string", "maxLength": 255, "description": "Path to a PNG or JPEG in the repository." },
     "screenshots": { "type": "array", "maxItems": 6, "items": { "type": "string", "minLength": 1, "maxLength": 255 } },
-    "api": { "enum": [1, 2, 3, 4] },
+    "api": { "enum": [1, 2, 3, 4, 5] },
     "main": { "type": "string", "pattern": "\\.ts$", "description": "The file that exports activate. Leave it out if the extension only adds file associations, language servers, snippets or themes." },
     "fileAssociations": {
       "description": "API 4. Map lowercase suffixes to built-in syntax names without running code.",
       "type": "object", "minProperties": 1, "maxProperties": 100,
       "propertyNames": { "pattern": "^\\.[a-z0-9_+-]{1,32}$" },
-      "additionalProperties": { "enum": ["ada", "assembly", "c", "c#", "c++", "clojure", "cobol", "css", "dart", "delphi", "dockerfile", "elixir", "elm", "erlang", "f#", "fortran", "gdscript", "gleam", "glsl", "go", "go checksums", "go module", "groovy", "haskell", "html", "java", "javascript", "json", "jsx", "julia", "kotlin", "lisp", "lua", "makefile", "markdown", "matlab", "mojo", "nix", "objective-c", "ocaml", "odin", "perl", "php", "plain text", "powershell", "prolog", "python", "r", "ruby", "rust", "scala", "shell", "solidity", "sql", "swift", "toml", "tsx", "typescript", "vba", "visual basic", "yaml", "zig"] }
+      "additionalProperties": { "enum": ["ada", "assembly", "c", "c#", "c++", "clojure", "cobol", "css", "dart", "delphi", "desktop entry", "dockerfile", "editorconfig", "elixir", "elm", "erlang", "f#", "fortran", "gdscript", "git config", "gleam", "glsl", "go", "go checksums", "go module", "groovy", "haskell", "html", "ini", "java", "javascript", "json", "jsx", "julia", "kotlin", "lisp", "lua", "makefile", "markdown", "matlab", "mojo", "nix", "objective-c", "ocaml", "odin", "perl", "php", "plain text", "powershell", "prolog", "python", "r", "ruby", "rust", "scala", "shell", "solidity", "sql", "swift", "systemd", "toml", "tsx", "typescript", "vba", "visual basic", "yaml", "zig"] }
     },
     "themes": {
       "description": "API 3. Named palettes with overrides for any built-in theme. Up to 512 KiB for the manifest, including up to 64 KiB outside themes.",

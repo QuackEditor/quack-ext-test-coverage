@@ -1,20 +1,22 @@
 {
   "$schema": "./.quack/manifest.schema.json",
-  "id": "example.my-extension",
-  "name": "Word Count",
-  "version": "0.1.1",
-  "description": "Count the words in the current document, including unsaved edits.",
+  "id": "quack.test-coverage",
+  "name": "Test Coverage",
+  "version": "0.1.0",
+  "description": "Show line hits and missed lines from LCOV, Go and Istanbul coverage reports.",
   "author": "QuackEditor",
   "license": "MIT",
-  "categories": ["Writing", "Productivity"],
-  "icon": "assets/word-count.png",
-  "screenshots": ["assets/word-count-notice.png"],
-  "api": 1,
+  "categories": ["Testing"],
+  "screenshots": ["assets/shipping-coverage-03.png"],
+  "api": 5,
   "main": "src/main.ts",
   "commands": {
-    "count": { "title": "Count Words" }
+    "show": { "title": "Show Coverage" },
+    "report": { "title": "Show Coverage from File…" },
+    "hide": { "title": "Hide Coverage" }
   },
   "permissions": {
-    "documents": "read"
+    "documents": "read",
+    "project": "read"
   }
 }
