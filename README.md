@@ -1,54 +1,44 @@
-# Quack extension template
+# Test Coverage
 
-Start a [Quack](https://github.com/QuackEditor/Quack) extension from here. The **Word Count** extension at the top of this repository counts words in the active document. Replace it with your own. `examples/` has more to learn from.
+See which lines ran in your last test run. Green lines ran at least once. Red lines had zero hits. Lines missing from the report keep their usual appearance.
 
-## Start
+![Quack showing green and red lines with execution counts in shipping.ts](assets/shipping-coverage-03.png)
 
-1. Choose **Use this template** on GitHub and clone your new repository.
-2. Set your own `id`, `name`, `description`, `author`, `license` and `categories` in `quack.json`. The `id` looks like `publisher.name`. Keep it once people use your extension.
-3. Install TypeScript with [bun](https://bun.sh): `bun install`
-4. In Quack, open the command palette, choose **Extensions: Load Folder** and pick the folder.
+## Use it
 
-Try **Count Words** under the name you chose on an open document. [See the result in Quack](assets/word-count-notice.png).
+Use a local project with [Quack](https://github.com/QuackEditor/Quack) extension API 5. In the command palette (`Ctrl+Shift+P`), choose **Extensions: Load Folder** and select this checkout. Allow read access to open documents and project files on first use.
 
-Delete `examples/` and the `types:examples` script when you no longer need them, and put your own name in `LICENSE`.
+1. Generate a coverage report with your usual test runner.
+2. Run **Test Coverage: Show Coverage**. The extension finds local reports and marks matching saved tabs, including files you open afterwards.
+3. Run **Show Coverage** again after a test run. Click the coverage entry in the status bar or run **Hide Coverage** to clear the marks.
 
-## Check and test
+For a custom filename, use **Show Coverage from File…** and enter its project-relative path. This loads only that report.
 
-`quack-ext` comes with Quack.
+The extension starts on command. It never runs tests, watches files, writes to the project or sends data over the network. Editing or closing a marked file clears its annotations. Run **Show Coverage** again to restore them. Unsaved drafts are skipped. A report can be out of date even if the source is saved.
+
+## Reports
+
+| Format | Common paths | How lines are counted |
+| --- | --- | --- |
+| LCOV | `coverage/lcov.info`, `lcov.info`, `coverage.info`, `*.lcov` | Each `DA` entry supplies the line and hit count. |
+| Go cover profile | `coverage.out`, `cover.out` | Each line touched by a block gets its execution count. In `set` mode, 1 means the line ran at least once. |
+| Istanbul JSON | `coverage/coverage-final.json`, `coverage-final.json` | Use each statement's starting line and count. |
+
+For a Go project, try `go test -coverprofile=coverage.out ./...`. With Bun, try `bun test --coverage --coverage-reporter=lcov`.
+
+When several blocks, statements or reports describe one line, the highest count wins. To inspect one run alone, choose its report explicitly.
+
+Discovery uses Quack's file search and also checks common output paths, including ignored ones, at the project root and above open files. For an ignored nested report, open a source file in its package before running the command or specify the report path directly.
+
+Source paths can be relative to the project or package. Absolute paths must include the project folder name. Go module paths are resolved through `go.mod`. Quack limits each report and source document to 1 MiB and each tab to 10,000 marks. Discovery checks up to 96 paths and processes up to 4 million characters of reports per command.
+
+## Development
+
+Use the `quack-ext` binary from a build of Quack with API 5.
 
 ```sh
-quack-ext check .
-quack-ext test .
+bun install --frozen-lockfile
+quack-ext types .
+quack-ext check . --json
+quack-ext test . --json
 ```
-
-`check` builds the extension, compares it with `quack.json` and checks the types. `test` runs `src/*.test.ts` against a fake editor. `bun run types` only checks the types.
-
-`.quack/quack.d.ts` documents the whole API. After an update of Quack, run `quack-ext types .` to refresh it. `AGENTS.md` has the instructions for AI agents.
-
-## Examples
-
-Load the folder of an example to try it. Click its icon to see a screenshot.
-
-| Example | Shows |
-|---|---|
-| <a href="examples/sort-lines/assets/sort-selection.png"><img src="examples/sort-lines/assets/sort-lines.png" width="28" alt="Preview Sort Lines"></a> [Sort Lines](examples/sort-lines/src/main.ts) | Changing a document as one undo step, giving way when the user types, setting the selection, saving, and suggesting a shortcut |
-| <a href="examples/headings/assets/markdown-sidebar.png"><img src="examples/headings/assets/headings.png" width="28" alt="Preview Headings"></a> [Headings](examples/headings/src/main.ts) | A sidebar view that follows the current document and opens a place in it |
-| <a href="examples/npm-package/assets/npm-lookup.png"><img src="examples/npm-package/assets/npm-package.png" width="28" alt="Preview npm Package"></a> [npm Package](examples/npm-package/src/main.ts) | A prompt, an HTTP request and a page |
-| <a href="examples/typescript-check/assets/typescript-errors.png"><img src="examples/typescript-check/assets/typescript-check.png" width="28" alt="Preview TypeScript Check"></a> [TypeScript Check](examples/typescript-check/src/main.ts) | Saving, running a program that `quack.json` names and listing its errors in the Problems panel |
-| <a href="examples/build/assets/build-diagnostics.png"><img src="examples/build/assets/build.png" width="28" alt="Preview Build"></a> [Build](examples/build/src/main.ts) | The same with a command that the user types in, such as `make` or `./gradlew build` |
-| <a href="examples/language-server/assets/go-mod-trust.png"><img src="examples/language-server/assets/language-server.png" width="28" alt="Preview Go Module Files"></a> [Language Server](examples/language-server/quack.json) | Problems, hover and more for another language with `quack.json` alone, without code |
-| [Issues & Pull Requests](https://github.com/QuackEditor/quack-ext-issues) | In its own repository: accounts, Git and several services behind one interface |
-
-To start from an example, copy its `quack.json`, `assets/` and any `src/` directory to the top. Change `$schema` to `./.quack/manifest.schema.json`.
-
-## Publish
-
-1. Replace the sample icon and screenshots in `assets/` with your own, or remove the optional fields and files. Paths are relative to the folder containing `quack.json`. Use PNG or JPEG files under 4 MiB each and up to six screenshots.
-2. Describe the extension and its permissions in your README. Run `quack-ext check .` and `quack-ext test .` before pushing the repository to GitHub.
-3. [Submit your repository URL](https://github.com/QuackEditor/extensions/issues/new?template=submit.yml) to [Quack Extensions](https://github.com/QuackEditor/extensions). Once the entry merges and the registry publishes it, users can find it in **Settings → Extensions → Discover**.
-4. For each release, raise `version` and tag the matching commit, for example `v1.0.0` for `1.0.0`. The registry checks for new tags daily.
-
-You can always share the Git URL directly. **Extensions: Install from Git** installs the latest commit of the default branch.
-
-The types here can be newer than the Quack that you have. If `check` complains about something in `quack.json`, update Quack or run `quack-ext types .`.

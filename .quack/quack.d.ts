@@ -1,5 +1,5 @@
 /**
- * The API of Quack extensions, versions 1 through 4.
+ * The API of Quack extensions, versions 1 through 5.
  *
  * Quack never waits for an extension. An extension starts when the user runs
  * one of its commands or opens one of its views, every call returns a promise, and events arrive after
@@ -137,6 +137,14 @@ declare module "quack" {
   export interface ExtensionPage {
     readonly title: string
     readonly markdown: string
+    /**
+     * API 4. Keep a read-only preview tab for this project-relative path.
+     * One tab per extension and path, at most one new tab per run.
+     * When you return to the tab, Quack runs the
+     * optional declared refresh command with a "tab" target for that path.
+     * Older hosts ignore this option. Tabs last for the current session.
+     */
+    readonly tab?: { readonly path: string; readonly refresh?: string }
     /** API 4. Up to 20 clickable actions. */
     readonly actions?: readonly PageAction[]
   }
@@ -231,8 +239,8 @@ declare module "quack" {
     open(path: string, position?: Position): Promise<void>
 
     /**
-     * Shows a read-only page in place of the editor, until the user closes it
-     * or opens a file. It replaces an earlier page. At most 256 KiB of
+     * Shows a read-only page. Without tab it covers the editor until the user
+     * closes it or opens another file or page. At most 256 KiB of
      * Markdown. Images show their alternative text, and HTML is left out.
      * API 4 adds native action buttons for declared commands and project locations.
      * @example
@@ -655,7 +663,28 @@ declare module "quack" {
     function remove(key: string): Promise<void>
   }
 
+  /** API 5. Tint a whole source line (from 0) or a nonempty UTF-16 range. */
+  export type Annotation = ({ readonly line: number; readonly range?: never } | { readonly range: Range; readonly line?: never }) & {
+    readonly color: Color
+    /** Up to 40 characters. The first label on a line appears after the code when there is room. */
+    readonly label?: string
+  }
+
   export namespace ui {
+    /**
+     * API 5. Replace this extension's annotations on one loaded text document.
+     * Needs document read. Use the revision from documents.read. A changed
+     * document rejects the call with StaleDocument. Editing, closing the file
+     * or stopping the host clears the marks. Pass null to clear all your files.
+     * Up to 10,000 highlighted lines per call (each range counts once per
+     * line it touches), with at most 32 marks per line. A range's label goes
+     * on its first line. Marks never change layout, selection or diagnostics.
+     * @example
+     * const { revision } = await documents.read(path)
+     * await ui.setAnnotations({ path, revision, marks: [{ line: 0, color: "green", label: "1 hit" }] })
+     */
+    function setAnnotations(batch: { readonly path: string; readonly revision: string; readonly marks: readonly Annotation[] } | null): Promise<void>
+
     /** Shows a short message for four seconds, without taking the focus. */
     function notify(text: string, level?: "info" | "warning"): Promise<void>
 
@@ -682,7 +711,7 @@ declare module "quack" {
 
 /** Only in *.test.ts, run by `quack-ext test`. */
 declare module "quack/test" {
-  import type { CommandTarget, DocumentSymbol, EditPreview, ExtensionPage, GitDiff, GitChange, ProgramTarget, ExecResult, GitStatus, Json, Login, Position, Problem, QuackCommand, Range, ViewItem } from "quack"
+  import type { Annotation, CommandTarget, DocumentSymbol, EditPreview, ExtensionPage, GitDiff, GitChange, ProgramTarget, ExecResult, GitStatus, Json, Login, Position, Problem, QuackCommand, Range, ViewItem } from "quack"
 
   /** Adds a test. Each one gets a new extension and an empty fake editor. */
   export function test(name: string, run: () => void | Promise<void>): void
@@ -726,6 +755,8 @@ declare module "quack/test" {
     readonly executed: readonly string[]
     readonly targets: readonly (ProgramTarget | undefined)[]
     readonly formats: readonly string[]
+    /** This extension's current annotations on a document. */
+    annotations(path: string): readonly Annotation[]
     /** What `ui.setProblems` set last. */
     readonly problems: readonly Problem[]
     /** What `ctx.run` ran, in order. The fake editor only records it. */
