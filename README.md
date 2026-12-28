@@ -1,3 +1,5 @@
+![Test Coverage icon](assets/test-coverage.png)
+
 # Test Coverage
 
 See which lines ran in your last test run. Green lines ran at least once. Red lines had zero hits. Lines missing from the report keep their usual appearance.
@@ -6,7 +8,7 @@ See which lines ran in your last test run. Green lines ran at least once. Red li
 
 ## Use it
 
-Use a local project with [Quack](https://github.com/QuackEditor/Quack) extension API 5. In the command palette (`Ctrl+Shift+P`), choose **Extensions: Load Folder** and select this checkout. Allow read access to open documents and project files on first use.
+In [Quack](https://github.com/QuackEditor/Quack) 0.53.0 or later, open **Settings → Extensions**, search for **Test Coverage** and choose **Install**. Open a local project and use the command palette (`Ctrl+Shift+P`). On first use, allow read access to open documents and project files.
 
 1. Generate a coverage report with your usual test runner.
 2. Run **Test Coverage: Show Coverage**. The extension finds local reports and marks matching saved tabs, including files you open afterwards.
